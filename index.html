@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FleetGuard AI - Control de Flotas</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+    <div class="chat-wrapper">
+        <header class="main-header">
+            <div class="brand">
+                <i class="ph-fill ph-shield-checkered"></i>
+                <div>
+                    <h1>FleetGuard AI</h1>
+                    <p>Terminal de Control 2026</p>
+                </div>
+            </div>
+        </header>
+
+        <div id="chat-display" class="chat-display">
+            <div class="msg bot">
+                <div class="bubble">Sistema en línea. ¿Cuál es el reporte de la Unidad-01?</div>
+            </div>
+        </div>
+
+        <div class="input-container">
+            <input type="text" id="user-input" placeholder="Reporte de falla o escriba 'Info'..." autocomplete="off">
+            <button id="send-btn"><i class="ph-bold ph-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <script>
+        const display = document.getElementById('chat-display');
+        const input = document.getElementById('user-input');
+        const btn = document.getElementById('send-btn');
+
+        function addMsg(content, role) {
+            const div = document.createElement('div');
+            div.className = `msg ${role} animate-in`;
+            div.innerHTML = content.startsWith('<div') ? content : `<div class="bubble">${content}</div>`;
+            display.appendChild(div);
+            display.scrollTop = display.scrollHeight;
+        }
+
+        function processLogic() {
+            const text = input.value.trim();
+            if (!text) return;
+
+            addMsg(text, 'user');
+            const lowerText = text.toLowerCase();
+            input.value = '';
+            input.focus();
+
+            setTimeout(() => {
+                // 1. Lógica ROJA (Crítica)
+                if (/(frenos|ruido metálico|humo|alta temperatura)/.test(lowerText)) {
+                    addMsg(`<div class="card critical">
+                        <i class="ph-fill ph-warning-octagon"></i>
+                        <div>
+                            <strong>PELIGRO CRÍTICO</strong>
+                            <p>Detener unidad inmediatamente. Grúa solicitada.</p>
+                        </div>
+                    </div>`, 'bot');
+                } 
+                // 2. Lógica AMARILLA (Advertencia)
+                else if (/(vibración|check engine|potencia|ruidos leves)/.test(lowerText)) {
+                    addMsg(`<div class="card warning">
+                        <i class="ph-fill ph-warning"></i>
+                        <div>
+                            <strong>RIESGO MEDIO</strong>
+                            <p>Se ha programado revisión en taller para las próximas 48h.</p>
+                        </div>
+                    </div>`, 'bot');
+                }
+                // 3. Lógica VERDE (Normal)
+                else if (/(todo bien|reporte normal|sin novedades)/.test(lowerText)) {
+                    addMsg(`<div class="card success">
+                        <i class="ph-fill ph-check-circle"></i>
+                        <div>
+                            <strong>UNIDAD OPERATIVA</strong>
+                            <p>Registrado en bitácora.</p>
+                        </div>
+                    </div>`, 'bot');
+                }
+                // 4. Lógica INFO (Guantera Digital)
+                else if (/(info|estatus|papeles)/.test(lowerText)) {
+                    addMsg(`<div class="card info-card">
+                        <div class="info-head">FICHA TÉCNICA UNIDAD-01</div>
+                        <div class="info-body">
+                            <div class="row"><span>Modelo</span><strong>Freightliner Cascadia 2024</strong></div>
+                            <div class="row"><span>VIN</span><strong class="mono">...8912KL</strong></div>
+                            <div class="row"><span>Póliza de Seguro</span><strong>Qualitas #99812-A (Vigente 2026)</strong></div>
+                            <div class="row"><span>Mantenimiento</span><strong>Próximo servicio en 2,400 km</strong></div>
+                            <div class="status-badge">🟢 OPERATIVO</div>
+                        </div>
+                    </div>`, 'bot');
+                }
+                else {
+                    addMsg("Comando no reconocido. Intente reportar una falla o escriba 'Info'.", 'bot');
+                }
+            }, 500);
+        }
+
+        btn.onclick = processLogic;
+        input.onkeydown = (e) => { if(e.key === 'Enter') processLogic(); };
+    </script>
+</body>
+</html>
